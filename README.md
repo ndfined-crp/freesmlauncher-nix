@@ -1,1 +1,0 @@
-# freesmlauncher-nix

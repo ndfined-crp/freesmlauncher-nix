@@ -1,0 +1,53 @@
+---
+name: "Flake Update Action"
+permissions:
+  contents: write
+  pull-requests: write
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "30 0 * * 0"
+
+jobs:
+  locker:
+    runs-on: "ubuntu-latest"
+    steps:
+      - name: "Checkout repo"
+        uses: "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1" # v7.0.1
+
+      - name: "Install Nix"
+        uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
+        with:
+          nix_path: nixpkgs=channel:nixos-unstable
+
+      - name: "Update flake.lock"
+        uses: "./.github/actions/update-flake-lock"
+
+      - name: "Create app token"
+        id: "app-token"
+        uses: "./.github/actions/create-app-token"
+        with:
+          client-id: "${{ secrets.APP_CLIENT_ID }}"
+          private-key: "${{ secrets.APP_PRIVATE_KEY }}"
+
+      - name: "Create pull request"
+        id: "pr"
+        uses: "peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1" # v8.1.3
+        with:
+          token: "${{ steps.app-token.outputs.token }}"
+          branch: "update-flake-lock"
+          delete-branch: true
+          add-paths: "flake.lock"
+          commit-message: "chore: update flake.lock"
+          title: "chore: update flake.lock"
+          body: |
+            Automated update of `flake.lock` with `nix flake update`.
+
+      - name: "Enable auto-merge"
+        if: "steps.pr.outputs.pull-request-number != ''"
+        run: |
+          gh pr merge ${{ steps.pr.outputs.pull-request-number }} \
+            --auto \
+            --squash
+        env:
+          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
