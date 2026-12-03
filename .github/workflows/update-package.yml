@@ -21,7 +21,7 @@ jobs:
           GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
         run: |
           latest="$(gh api "repos/FreesmTeam/FreesmLauncher/releases/latest" --jq '.tag_name')"
-          current="$(awk -F'"' '/^  version = / {print $2; exit}' unwrapped.nix)"
+          current="$(awk -F'"' '/^  version = / {print $2; exit}' package/unwrapped.nix)"
 
           echo "Current version: $current"
           echo "Latest version: $latest"
@@ -65,8 +65,8 @@ jobs:
           # pass --fetch-submodules here.
           hash="$(nix run nixpkgs#nix-prefetch-github -- FreesmTeam FreesmLauncher --rev "${latest}" --json | jq -r .hash)"
 
-          sed -i "s|^  version = \".*\";|  version = \"${latest}\";|" unwrapped.nix
-          sed -i "s|hash = \".*\";|hash = \"${hash}\";|" unwrapped.nix
+          sed -i "s|^  version = \".*\";|  version = \"${latest}\";|" package/unwrapped.nix
+          sed -i "s|hash = \".*\";|hash = \"${hash}\";|" package/unwrapped.nix
 
           echo "Updated to ${latest}, hash=${hash}"
 
