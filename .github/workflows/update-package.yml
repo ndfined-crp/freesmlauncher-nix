@@ -97,7 +97,7 @@ jobs:
           branch: "update-freesmlauncher"
           delete-branch: true
           add-paths: |
-            unwrapped.nix
+            package/unwrapped.nix
             flake.nix
             flake.lock
           commit-message: "feat: ${{ steps.check.outputs.current-version }}->${{ steps.version.outputs.value }}"
